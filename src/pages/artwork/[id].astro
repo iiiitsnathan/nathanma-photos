@@ -1,0 +1,94 @@
+---
+import CollectionLayout from '@layouts/CollectionLayout.astro';
+import GalleryImage from '@components/GalleryImage.astro';
+import { Image, getImage } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const collections = await getCollection('works');
+  return collections.map(collection => ({
+    params: { id: collection.id },
+    props: { collection },
+  }));
+}
+
+const { collection } = Astro.props;
+const { Content } = await render(collection);
+
+const fullSizeImages = await Promise.all(
+  collection.data.images.map(async (img: any) => {
+    const optimized = await getImage({ src: img.src, width: 1600, format: 'webp' });
+    return optimized.src;
+  })
+);
+
+const formatLabels: Record<string, string> = {
+  'silver-halide': 'Silver Halide',
+  digital: 'Digital',
+  cyanotype: 'Cyanotype',
+  experimental: 'Experimental',
+  mixed: 'Mixed Media',
+};
+
+const [heroImage, ...restImages] = collection.data.images;
+const [heroFullSrc, ...restFullSrcs] = fullSizeImages;
+---
+
+<CollectionLayout title={collection.data.title} description={collection.data.description}>
+  <div class="container">
+    <!-- Hero section: text left, featured image right -->
+    <div class="collection-hero">
+      <div class="collection-hero__text">
+        <h1 class="page-header__title">{collection.data.title}</h1>
+        <p class="page-header__subtitle">
+          {collection.data.year} &mdash; {formatLabels[collection.data.format] || collection.data.format}
+        </p>
+        <div class="collection-description">
+          <Content />
+        </div>
+      </div>
+      <div class="collection-hero__image">
+        <div
+          class="gallery-grid__item"
+          data-lightbox
+          data-fullsrc={heroFullSrc}
+          data-alt={heroImage.alt}
+          data-caption={heroImage.caption || ''}
+          data-meta={[heroImage.date, heroImage.filmStock, heroImage.camera, heroImage.lens].filter(Boolean).join(' | ')}
+          role="button"
+          tabindex="0"
+          aria-label={`View: ${heroImage.caption || heroImage.alt}`}
+        >
+          <Image
+            src={heroImage.src}
+            alt={heroImage.alt}
+            width={700}
+            loading="eager"
+          />
+        </div>
+        {heroImage.caption && (
+          <p class="collection-hero__caption">{heroImage.caption}</p>
+        )}
+      </div>
+    </div>
+
+    <!-- Remaining images -->
+    {restImages.length > 0 && (
+      <div class="gallery-grid">
+        {restImages.map((img: any, index: number) => (
+          <GalleryImage
+            src={img.src}
+            alt={img.alt}
+            caption={img.caption}
+            date={img.date}
+            filmStock={img.filmStock}
+            camera={img.camera}
+            lens={img.lens}
+            printFormat={img.printFormat}
+            fullSrc={restFullSrcs[index]}
+          />
+        ))}
+      </div>
+    )}
+  </div>
+</CollectionLayout>

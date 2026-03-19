@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  date?: string;
+  filmStock?: string;
+  camera?: string;
+  lens?: string;
+  printFormat?: string;
+  fullSrc: string;
+}
+
+const { src, alt, caption, date, filmStock, camera, lens, fullSrc } = Astro.props;
+
+const metaParts = [date, filmStock, camera, lens].filter(Boolean);
+const metaString = metaParts.join(' | ');
+---
+
+<div
+  class="gallery-grid__item"
+  data-lightbox
+  data-fullsrc={fullSrc}
+  data-alt={alt}
+  data-caption={caption || ''}
+  data-meta={metaString}
+  role="button"
+  tabindex="0"
+  aria-label={`View: ${caption || alt}`}
+>
+  <Image
+    src={src}
+    alt={alt}
+    width={600}
+    loading="lazy"
+  />
+</div>

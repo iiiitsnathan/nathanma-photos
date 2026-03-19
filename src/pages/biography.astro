@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import portrait from '@assets/images/bio-portrait.jpg';
+---
+
+<BaseLayout title="Biography | Nathan Ma" currentPage="biography">
+  <div class="container">
+    <div class="bio-layout">
+      <div class="bio-layout__portrait">
+        <Image
+          src={portrait}
+          alt="Nathan Ma"
+          width={500}
+          loading="lazy"
+        />
+      </div>
+      <div class="bio-layout__text">
+        <p>
+          <strong>Nathan Ma</strong> is a photographer working across silver halide,
+          digital, cyanotype, and experimental print processes. His work explores
+          the intersection of traditional and contemporary photographic techniques.
+        </p>
+        <p>
+          Replace this text with your actual biography.
+        </p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Contact | Nathan Ma" currentPage="contact">
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-header__title">Contact</h1>
+      <p class="page-header__description">
+        For inquiries about prints, exhibitions, or commissions.
+      </p>
+    </div>
+
+    <form class="contact-form" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_KEY" />
+      <input type="hidden" name="subject" value="New inquiry from nathanma.photos" />
+      <input type="checkbox" name="botcheck" style="display:none" />
+
+      <div class="contact-form__field">
+        <label class="contact-form__label" for="name">Name</label>
+        <input class="contact-form__input" type="text" id="name" name="name" required />
+      </div>
+
+      <div class="contact-form__field">
+        <label class="contact-form__label" for="email">Email</label>
+        <input class="contact-form__input" type="email" id="email" name="email" required />
+      </div>
+
+      <div class="contact-form__field">
+        <label class="contact-form__label" for="message">Message</label>
+        <textarea class="contact-form__textarea" id="message" name="message" required></textarea>
+      </div>
+
+      <button class="contact-form__submit" type="submit">Send</button>
+    </form>
+  </div>
+</BaseLayout>

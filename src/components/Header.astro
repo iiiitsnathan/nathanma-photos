@@ -1,0 +1,18 @@
+---
+import Navigation from './Navigation.astro';
+
+interface Props {
+  currentPage?: string;
+}
+
+const { currentPage = '' } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <div class="site-header__name">
+      <a href="/">Nathan Ma</a>
+    </div>
+    <Navigation currentPage={currentPage} />
+  </div>
+</header>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import heroImage from '@assets/images/hero.jpg';
+---
+
+<BaseLayout title="Nathan Ma | Photography" currentPage="home">
+  <section class="hero">
+    <Image
+      src={heroImage}
+      alt="Featured photograph by Nathan Ma"
+      widths={[800, 1200, 1920]}
+      sizes="100vw"
+      loading="eager"
+    />
+  </section>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+
+const allCollections = await getCollection('works');
+const printableImages = allCollections.flatMap(collection =>
+  collection.data.images
+    .filter((img: any) => img.availableAsPrint)
+    .map((img: any) => ({
+      ...img,
+      collectionTitle: collection.data.title,
+      collectionId: collection.id,
+    }))
+);
+---
+
+<BaseLayout title="Prints | Nathan Ma" currentPage="prints">
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-header__title">Prints</h1>
+      <p class="page-header__description">
+        All prints are made to order. For pricing and availability, please
+        send an inquiry.
+      </p>
+    </div>
+
+    <div class="prints-grid">
+      {printableImages.map((img: any) => (
+        <div class="print-card">
+          <Image
+            src={img.src}
+            alt={img.alt}
+            width={400}
+            loading="lazy"
+          />
+          <div class="print-card__meta">
+            <p><strong>{img.caption || img.alt}</strong></p>
+            <p>From: {img.collectionTitle}</p>
+            {img.printFormat && <p>{img.printFormat}</p>}
+          </div>
+          <a
+            href={`mailto:prints@nathanma.photos?subject=Print Inquiry: ${encodeURIComponent(img.caption || img.alt)}`}
+            class="print-card__inquire"
+          >
+            Inquire
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

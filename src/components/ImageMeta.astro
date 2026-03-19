@@ -1,0 +1,20 @@
+---
+interface Props {
+  caption?: string;
+  date?: string;
+  filmStock?: string;
+  camera?: string;
+  lens?: string;
+  printFormat?: string;
+}
+
+const { caption, date, filmStock, camera, lens, printFormat } = Astro.props;
+const details = [date, filmStock, camera, lens, printFormat].filter(Boolean).join(' | ');
+---
+
+{(caption || details) && (
+  <div class="image-meta">
+    {caption && <p class="image-meta__caption">{caption}</p>}
+    {details && <p class="image-meta__details">{details}</p>}
+  </div>
+)}

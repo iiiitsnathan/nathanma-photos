@@ -1,0 +1,80 @@
+---
+
+---
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="lightbox__close" aria-label="Close">&times;</button>
+  <button class="lightbox__nav lightbox__nav--prev" aria-label="Previous image">&lsaquo;</button>
+  <button class="lightbox__nav lightbox__nav--next" aria-label="Next image">&rsaquo;</button>
+  <img class="lightbox__image" src="" alt="" />
+  <div class="lightbox__caption"></div>
+  <div class="lightbox__meta"></div>
+</div>
+
+<script>
+  function initLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox) return;
+
+    const lbImage = lightbox.querySelector('.lightbox__image') as HTMLImageElement;
+    const lbCaption = lightbox.querySelector('.lightbox__caption') as HTMLElement;
+    const lbMeta = lightbox.querySelector('.lightbox__meta') as HTMLElement;
+    const closeBtn = lightbox.querySelector('.lightbox__close') as HTMLButtonElement;
+    const prevBtn = lightbox.querySelector('.lightbox__nav--prev') as HTMLButtonElement;
+    const nextBtn = lightbox.querySelector('.lightbox__nav--next') as HTMLButtonElement;
+
+    const galleryItems = document.querySelectorAll('[data-lightbox]');
+    let currentIndex = 0;
+
+    function open(index: number) {
+      currentIndex = index;
+      const item = galleryItems[index] as HTMLElement;
+      lbImage.src = item.dataset.fullsrc || '';
+      lbImage.alt = item.dataset.alt || '';
+      lbCaption.textContent = item.dataset.caption || '';
+      lbMeta.textContent = item.dataset.meta || '';
+      lightbox!.classList.add('lightbox--open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+      lightbox!.classList.remove('lightbox--open');
+      document.body.style.overflow = '';
+    }
+
+    function navigate(direction: number) {
+      currentIndex = (currentIndex + direction + galleryItems.length) % galleryItems.length;
+      open(currentIndex);
+    }
+
+    galleryItems.forEach((item, index) => {
+      item.addEventListener('click', () => open(index));
+      item.addEventListener('keydown', (e) => {
+        if ((e as KeyboardEvent).key === 'Enter') open(index);
+      });
+    });
+
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', () => navigate(-1));
+    nextBtn.addEventListener('click', () => navigate(1));
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox!.classList.contains('lightbox--open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') navigate(-1);
+      if (e.key === 'ArrowRight') navigate(1);
+    });
+  }
+
+  // Support both initial load and Astro client-side navigation
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLightbox);
+  } else {
+    initLightbox();
+  }
+  document.addEventListener('astro:page-load', initLightbox);
+</script>
